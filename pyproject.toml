@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-json-baton"
+version = "0.1.0"
+description = "Zero-dependency 2-Slot JSON-Baton orchestration for Anthropic Messages API and Claude Agent SDK"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [{ name = "BrickPhilosopher" }]
+dependencies = []
+
+[project.optional-dependencies]
+sdk = ["claude-agent-sdk"]
+
+[tool.setuptools]
+py-modules = ["claude_baton", "claude_agent_sdk_example"]
