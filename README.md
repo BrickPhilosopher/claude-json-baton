@@ -24,6 +24,11 @@ Evaluated head-to-head (`T=0.0`, 3 deterministic 5-stage Cyber/RE/SWE pipelines,
 
 See [ONE-PAGE-TEARSHEET.md](ONE-PAGE-TEARSHEET.md) for the full architecture note and Anthropic prompt-caching economics breakdown.
 
+## Honest Tradeoffs
+- **Single-read warm-up cost:** Overlapped `max_tokens=1` pre-warming writes cache at `1.25x` and reads at `0.10x` (`1.35x` total on a one-shot block); enable `pipelined_warmup=True` when handoff TTFT matters or prefixes are reused across retries/fan-out, and use fresh baton (`pipelined_warmup=False`) for minimum single-read spend.
+- **Schema discipline:** Monotonic fact merging preserves every key emitted into `verified_facts`, but facts omitted from the JSON schema (nuanced prose context) do not cross stage boundaries.
+- **Offline vs. live validation:** The bundled `6/6` mock SSE test proves prefix byte-identity, cache hit routing, and monotonic merge offline; live Anthropic token/latency numbers depend on your workload and API tier.
+
 ## Repository Contents
 - `claude_baton.py` — Zero-dependency Python 3.9+ streaming SSE client for `POST /v1/messages` (`anthropic-version: 2023-06-01`) + `ClaudeBatonPipeline` (`run_monolithic`, `run_baton(pipelined_warmup=False|True)`), monotonic baton merging, and cost accounting.
 - `claude_agent_sdk_example.py` — `ClaudeAgentOptions` + `AgentDefinition` isolated subagent adapter keeping parent orchestrator context clean.
